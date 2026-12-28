@@ -5,7 +5,9 @@
 - **作品名称**：Awareness × OpenCSG — 跨工具 AI Agent 记忆库
 - **一句话**：给 AI Agent 一个跨工具的记忆库；多个 Agent 共用同一份记忆，核心能力接入开放盐城 OPC 社区平台模型。
 - **团队 / 单位**：AwareLiquid / Everest Holdings Group Co., Limited
-- **项目仓库（公开）**：https://github.com/everest-an/Awareness （本目录：`hackathon/yancheng-opencsg/`）
+- **项目仓库（公开，本作品独立仓）**：https://github.com/everest-an/awareness-yancheng-opencsg
+- **静态预览（GitHub Pages，mock 数据）**：https://everest-an.github.io/awareness-yancheng-opencsg/
+- **母项目仓库**：https://github.com/everest-an/Awareness （本目录：`hackathon/yancheng-opencsg/`）
 - **产品站**：https://awareness.market
 - **联系**：everest9812@gmail.com
 - **Demo（本地运行）**：`node hackathon/yancheng-opencsg/demo/server.mjs` → http://127.0.0.1:4310

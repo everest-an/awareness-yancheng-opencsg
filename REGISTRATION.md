@@ -5,7 +5,9 @@
 - OpenCSG 账号注册成功：用户名 `everestan`、显示名 `ANMUNING`、邮箱 `everest9812@gmail.com`
 - 已报名「盐城黑客松」：活动页显示「已报名」
 - 已创建 API Key：名称 `Awareness-Hackathon-Yancheng`，掩码 `gk********80`（完整密钥只存在本机临时文件，不写入仓库）
-- 已保存作品提交草稿：作品标题 + 作品简介（状态「未提交」）
+- 已保存作品提交草稿：作品标题 + 作品简介 + 代码仓库链接（状态「未提交」）
+- 公开代码仓：https://github.com/everest-an/awareness-yancheng-opencsg
+- 静态预览（Pages）：https://everest-an.github.io/awareness-yancheng-opencsg/
 - `smoke.mjs` 真实调用通过：模型 `deepseek-v4.1-flash-1017`，HTTP 200，55 prompt + 68 completion = 123 tokens，耗时 823 ms（账单显示 ￥0.0003597）
 - 记录：`evidence/model_calls.live.jsonl`
 

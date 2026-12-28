@@ -4,6 +4,9 @@
 
 > 比赛硬性要求：作品至少有一项核心功能通过开放盐城 OPC 社区平台调用模型；已有项目可参赛，但须标清「原有基础」与「赛期新增」。
 
+- 独立公开仓：https://github.com/everest-an/awareness-yancheng-opencsg
+- 静态预览（GitHub Pages，浏览器内 mock）：https://everest-an.github.io/awareness-yancheng-opencsg/
+
 ## 目录
 
 | 路径 | 说明 |
