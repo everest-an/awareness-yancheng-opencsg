@@ -89,7 +89,7 @@ E:\Python311\python.exe -X utf8 make_ppt.py  # 重新生成 8 页 PPT
 - [x] 更新 `evidence/model_calls.live.jsonl`、`evidence/demo_export.live.json` 与 PPT 第 6/7 页
 - [x] 公开代码仓：https://github.com/everest-an/awareness-yancheng-opencsg
 - [x] GitHub Pages 静态预览：https://everest-an.github.io/awareness-yancheng-opencsg/
-- [x] 作品提交表单草稿已填：标题、简介、演示链接、代码仓库、作品材料链接
-- [ ] 正式提交作品（截止 2027-01-10 18:00）
+- [x] 作品提交表单已填：标题、简介、演示链接、代码仓库、作品材料链接
+- [x] **作品已正式提交**（OpenCSG 页面提示「作品已提交」，2026-12-29；截止 2027-01-10 18:00）
 
 > 成本实测：4 次 Demo live 调用 prompt 1127 + completion 775 = 1902 tokens，按闲时单价估算约 ￥0.00465；含 1 次冒烟（123 tokens）合计约 ￥0.0050，实际以平台账单为准。
