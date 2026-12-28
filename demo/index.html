@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awareness × OpenCSG · 记忆召回 Demo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#f4f1ea; --panel:#ffffff; --ink:#151513; --muted:#6b6860;
+    --line:#dfdbd0; --accent:#ff5a36; --accent-ink:#fff; --ok:#1d8a5a; --warn:#b26a00; --soft:#faf8f3;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+  header{padding:26px 28px 18px;border-bottom:1px solid var(--line);display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;background:linear-gradient(180deg,#fbf9f4,#f4f1ea)}
+  .brand h1{margin:0;font-size:23px;letter-spacing:-.02em}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-family:var(--mono);font-size:11px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;white-space:nowrap}
+  .badge b{font-weight:700}
+  .badge.live{border-color:#9ed3b8;color:var(--ok)}
+  .badge.mock{border-color:#e7c48f;color:var(--warn)}
+  .badge.nokey{border-color:#e7a99c;color:#a23b25}
+  main{max-width:1280px;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px}
+  @media (max-width:960px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+  .card h2{margin:0 0 4px;font-size:15px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  .memory{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+  .memory .mid{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;margin-right:6px}
+  .memory p{margin:0;font-size:13px}
+  .memory .src{margin-top:5px;font-size:11px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .panel{display:none}
+  .panel.active{display:block}
+  label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
+  textarea,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  textarea{min-height:84px;resize:vertical}
+  input{height:40px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  button.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:650;cursor:pointer}
+  button.primary:disabled{opacity:.55;cursor:wait}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .chip{font-size:12px;border:1px dashed var(--line);background:#fff;border-radius:999px;padding:5px 10px;cursor:pointer;color:var(--muted)}
+  .chip:hover{color:var(--ink);border-color:#b9b3a4}
+  .out{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:14px;min-height:74px;white-space:pre-wrap;font-size:14px}
+  .out.empty{color:var(--muted);font-size:13px}
+  .meta{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px;word-break:break-all}
+  .banner{margin-bottom:16px;border:1px solid #e7c48f;background:#fff8ec;color:#7a4d00;border-radius:10px;padding:10px 13px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  td.mono{font-family:var(--mono);font-size:11.5px}
+  .ok{color:var(--ok);font-weight:600}.err{color:#b3261e;font-weight:600}
+  .scroll{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:10px}
+  .foot{color:var(--muted);font-size:11.5px;margin-top:12px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:720px){.split{grid-template-columns:1fr}}
+  .stat{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 14px}
+  .stat div{font-size:12px;color:var(--muted)}
+  .stat strong{display:block;font-size:20px;color:var(--ink);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Awareness <span style="color:var(--accent)">×</span> OpenCSG</h1>
+    <p>跨工具 AI Agent 记忆库 · 盐城 OPC 黑客松演示（赛期新增：OpenCSG 网关接入 + 脱敏调用日志）</p>
+  </div>
+  <div class="badges" id="badges">
+    <span class="badge">加载中…</span>
+  </div>
+</header>
+
+<main>
+  <aside class="card">
+    <h2>本地记忆库</h2>
+    <p class="sub">多个 Agent 共享同一份记忆；问答与冲突判定只基于这里的条目。</p>
+    <div class="stat" id="stat"></div>
+    <div id="memories"></div>
+    <div class="row">
+      <button class="ghost" id="resetBtn" type="button">重置演示记忆</button>
+    </div>
+  </aside>
+
+  <section class="card">
+    <div id="modeBanner"></div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-panel="qa" type="button">记忆召回问答</button>
+      <button class="tab" data-panel="conflict" type="button">冲突判定 / 写入</button>
+      <button class="tab" data-panel="pack" type="button">Context Pack</button>
+      <button class="tab" data-panel="logs" type="button">调用记录 &amp; 导出</button>
+    </div>
+
+    <div class="panel active" id="panel-qa">
+      <h2>跨工具记忆召回</h2>
+      <p class="sub">检索本地记忆 → 作为上下文调用 OpenCSG 网关模型 → 回答必须附 [M#] 引用。</p>
+      <label for="qaInput">问题</label>
+      <textarea id="qaInput" placeholder="例如：盐城站什么时候截止报名？演示环境默认用什么模型？"></textarea>
+      <div class="chips">
+        <button class="chip" type="button" data-q="盐城站什么时候截止报名和提交作品？">盐城站截止时间？</button>
+        <button class="chip" type="button" data-q="演示环境默认用什么模型？">默认模型是什么？</button>
+        <button class="chip" type="button" data-q="调用日志记录哪些字段？可以记录密钥吗？">日志字段有哪些？</button>
+      </div>
+      <div class="row"><button class="primary" id="qaBtn" type="button">提问（调用 OpenCSG）</button></div>
+      <div class="out empty" id="qaOut">回答会显示在这里，并列出使用的记忆编号。</div>
+      <div class="meta" id="qaMeta"></div>
+    </div>
+
+    <div class="panel" id="panel-conflict">
+      <h2>写入新记忆并判定冲突</h2>
+      <p class="sub">新记忆与已有记忆比较，由 OpenCSG 模型分类为 new / update / duplicate / contradiction / irrelevant。</p>
+      <label for="cInput">新记忆内容</label>
+      <textarea id="cInput" placeholder="例如：演示环境已改用 deepseek-v4.1-flash-1017 作为默认模型。"></textarea>
+      <div class="split">
+        <div><label for="cSource">来源（可选）</label><input id="cSource" placeholder="例如：2026-12-29 技术会议"></div>
+        <div><label>&nbsp;</label><div class="chips" style="margin-top:0">
+          <button class="chip" type="button" data-c="演示环境已改用 deepseek-v4.1-flash-1017 作为默认模型。">预设：更新默认模型</button>
+        </div></div>
+      </div>
+      <div class="row"><button class="primary" id="cBtn" type="button">判定并写入</button></div>
+      <div class="out empty" id="cOut">判定结果会显示在这里。</div>
+      <div class="meta" id="cMeta"></div>
+    </div>
+
+    <div class="panel" id="panel-pack">
+      <h2>生成 Context Pack</h2>
+      <p class="sub">把当前记忆库压缩成 Facts / Evidence / Open Questions，方便另一个 Agent 接手。</p>
+      <div class="row"><button class="primary" id="pBtn" type="button">生成 Context Pack</button></div>
+      <div class="out empty" id="pOut">上下文包会显示在这里。</div>
+      <div class="meta" id="pMeta"></div>
+    </div>
+
+    <div class="panel" id="panel-logs">
+      <h2>脱敏模型调用记录</h2>
+      <p class="sub">只记录时间、功能、模型、耗时、状态与 token；不记录密钥、提示词或个人数据。</p>
+      <div class="row" style="margin-top:0">
+        <button class="ghost" id="refreshBtn" type="button">刷新</button>
+        <button class="ghost" id="exportBtn" type="button">导出 JSON（含记忆与调用记录）</button>
+      </div>
+      <div class="scroll" style="margin-top:12px">
+        <table>
+          <thead><tr><th>时间</th><th>模式</th><th>功能</th><th>模型</th><th>状态</th><th>耗时 ms</th><th>tokens</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+      <p class="foot" id="logFoot"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+// Static preview fallback (GitHub Pages): intercept /api/* with in-browser mock data.
+(function(){
+  const isStatic = location.hostname.endsWith("github.io") || location.search.includes("static=1");
+  window.__STATIC_MODE__ = isStatic;
+  if (!isStatic) return;
+  const SEED = [
+    { id:"M1", content:"团队决定参加“开放引力 OPC 先锋挑战赛·盐城站”：报名截止 2027-01-08 18:00，作品提交截止 2027-01-10 18:00，决赛 2027-01-23 在盐城线下举行。", source:"2026-12-29 项目会议", created_at:"2026-12-29T10:00:00+08:00" },
+    { id:"M2", content:"Awareness 演示的核心功能是跨工具记忆召回：Cursor 与 Claude Code 两个 Agent 读写同一份记忆库；问答必须附来源引用 [M#]。", source:"2026-12-29 产品定义", created_at:"2026-12-29T10:05:00+08:00" },
+    { id:"M3", content:"演示环境通过开放盐城 OPC 社区平台（OpenCSG）网关调用模型，Base URL 为 https://opencsg.com/aigateway/v1，密钥只从环境变量读取。", source:"2026-12-29 技术方案", created_at:"2026-12-29T10:10:00+08:00" },
+    { id:"M4", content:"团队约定：模型调用日志必须脱敏，只记录时间、模型、功能、耗时、状态与 token 用量，不记录密钥、提示词或个人数据。", source:"2026-12-29 合规约定", created_at:"2026-12-29T10:15:00+08:00" },
+    { id:"M5", content:"演示环境当前默认模型为 qwen3.8-max。", source:"2026-12-29 初始配置", created_at:"2026-12-29T10:20:00+08:00" },
+    { id:"M6", content:"演示中的召回只使用本地记忆库；回答必须引用来源，不知道时回答“根据记忆无法确定”。", source:"2026-12-29 产品定义", created_at:"2026-12-29T10:25:00+08:00" }
+  ];
+  let memories = SEED.map(x => ({...x}));
+  let logs = [];
+  const cfg = { baseUrl:"https://opencsg.com/aigateway/v1", host:"opencsg.com", model:"deepseek-v4.1-flash-1017", mock:true, hasKey:false, "static":true };
+  const tokens = (text) => {
+    const s = String(text||"").toLowerCase(); const out = new Set();
+    for (const w of s.match(/[a-z0-9_.\-]{2,}/g) || []) out.add(w);
+    const han = s.replace(/[^\u4e00-\u9fff]/g, "");
+    for (let i=0;i<han.length-1;i++) out.add(han.slice(i,i+2));
+    return out;
+  };
+  const retrieve = (q) => { const qt = tokens(q); return memories.map(m => { const mt = tokens(m.content); let score=0; for (const t of qt) if (mt.has(t)) score += t.length>1?3:1; return {m,score}; }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.m); };
+  const addLog = (feature, promptChars, responseChars) => { const rec = { id: Math.random().toString(36).slice(2), ts:new Date().toISOString(), mode:"mock-static", feature, model:cfg.model, status:"ok", http_status:null, latency_ms:1, prompt_chars:promptChars, response_chars:responseChars, prompt_tokens:null, completion_tokens:null, total_tokens:null, error_type:null }; logs.unshift(rec); return rec; };
+  const resp = (obj) => Promise.resolve(new Response(JSON.stringify(obj), { status:200, headers:{ "Content-Type":"application/json" } }));
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, init) => {
+    const u = String(url);
+    if (!u.startsWith("/api/")) return realFetch(url, init);
+    let body = {}; try { body = init && init.body ? JSON.parse(init.body) : {}; } catch {}
+    if (u === "/api/state") return resp({ config:cfg, memories, logs:logs.slice(0,40), stats:{ memories:memories.length, calls:logs.length, live:0 } });
+    if (u === "/api/qa") {
+      const q = String(body.query||"").trim(); if (!q) return resp({ error:"请输入问题" });
+      const hits = retrieve(q); const ids = hits.map(m=>m.id);
+      const answer = hits.length ? "根据记忆：\n" + hits.map(m=>`- [${m.id}] ${m.content}`).join("\n") + "\n\n（静态预览模式：未调用真实模型；本地运行 Demo 并配置 OPENCSG_API_KEY 后由 OpenCSG 模型生成。）" : "根据记忆无法确定。";
+      const log = addLog("memory_qa", 200+q.length, answer.length);
+      return resp({ answer, citations:ids, retrieved:ids, mock:true, log });
+    }
+    if (u === "/api/conflict") {
+      const content = String(body.content||"").trim(); if (!content) return resp({ error:"请输入新记忆" });
+      let relation="new", target_id=null, reason="现有记忆中没有相关条目。", outcome="added";
+      const target = memories.find(m=>/默认模型/.test(m.content));
+      if (/默认模型|deepseek|qwen/i.test(content) && target) {
+        relation = (target.content.includes("deepseek") && /deepseek/i.test(content)) ? "duplicate" : "update";
+        target_id = target.id; reason = "两条记忆都在描述演示环境的默认模型，新内容给出了不同的模型名称。";
+        if (relation === "update") { target.content = content; target.source = (String(body.source||"").trim() || "用户手动添加") + "（更新）"; target.updated_at = new Date().toISOString(); outcome = "updated"; }
+        else outcome = "skipped";
+      } else {
+        const id = "M" + (memories.length + 1);
+        memories.push({ id, content, source: String(body.source||"").trim() || "用户手动添加", created_at: new Date().toISOString() });
+      }
+      const log = addLog("conflict_check", 100, 60);
+      return resp({ relation, target_id, reason, action: relation==="update"?"update":"add", outcome, memory:null, mock:true, log });
+    }
+    if (u === "/api/summarize") {
+      const pack = "Facts\n- 团队参加盐城站比赛，报名截止 2027-01-08 18:00，提交截止 2027-01-10 18:00。[M1]\n- 演示用 OpenCSG 网关调用模型，日志必须脱敏。[M3][M4]\n- 当前默认模型见 [M5]。\n\nEvidence\n- [M1] 赛程；[M3] 网关地址；[M4] 日志字段约定。\n\nOpen Questions\n- 决赛现场是否需要演示备用网络？\n- 真实调用成本与 token 用量需要补充记录。\n\n（静态预览模式生成）";
+      const log = addLog("context_pack", 200, pack.length);
+      return resp({ pack, mock:true, log });
+    }
+    if (u === "/api/reset") { memories = SEED.map(x=>({...x})); return resp({ ok:true, memories }); }
+    if (u === "/api/export") return resp({ exported_at:new Date().toISOString(), project:"Awareness x OpenCSG (static preview)", config:cfg, memories, model_calls:logs });
+    return resp({ error:"not found" });
+  };
+})();
+</script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "");
+let state = null;
+
+function fmtTime(iso){
+  try { return new Date(iso).toLocaleTimeString("zh-CN", {hour12:false}); } catch { return iso; }
+}
+
+function renderBadges(cfg, stats){
+  const b = $("#badges");
+  b.innerHTML = "";
+  const isStatic = window.__STATIC_MODE__ || cfg.static;
+  const mode = isStatic ? ["mock", "STATIC MOCK 预览"] : cfg.mock ? ["mock", "MOCK 离线模式"] : cfg.hasKey ? ["live", "LIVE · OpenCSG"] : ["nokey", "未设置 API Key"];
+  const items = [
+    `<span class="badge ${mode[0]}"><b>${mode[1]}</b></span>`,
+    `<span class="badge">model: ${esc(cfg.model)}</span>`,
+    `<span class="badge">gateway: ${esc(cfg.host || cfg.baseUrl)}</span>`,
+    `<span class="badge">真实调用: ${stats.live} / 总调用: ${stats.calls}</span>`,
+  ];
+  b.innerHTML = items.join("");
+  const banner = $("#modeBanner");
+  if (isStatic) {
+    banner.innerHTML = `<div class="banner"><b>当前是静态预览（GitHub Pages，mock 数据）。</b> 页面脚本在浏览器内模拟记忆召回、冲突判定与日志导出；真实 OpenCSG 调用需按仓库 README 在本地运行 Demo 并配置 <code>OPENCSG_API_KEY</code>。真实调用样例见仓库 <code>evidence/</code>。</div>`;
+  } else if (cfg.mock) {
+    banner.innerHTML = `<div class="banner"><b>当前是离线 mock 模式。</b> 用于本地演示界面与流程；启动前设置 <code>OPENCSG_API_KEY=gw-sk-...</code> 与 <code>OPENCSG_MODEL=...</code> 并去掉 <code>OPENCSG_MOCK=1</code>，即可切换为真实 OpenCSG 调用（日志会标记 <code>live</code>）。</div>`;
+  } else if (!cfg.hasKey) {
+    banner.innerHTML = `<div class="banner"><b>尚未设置 OPENCSG_API_KEY。</b> 请在环境变量中配置网关密钥后重启服务；密钥不要写入代码或提交到仓库。</div>`;
+  } else {
+    banner.innerHTML = `<div class="banner" style="border-color:#9ed3b8;background:#f1fbf5;color:#125c3b"><b>已连接 OpenCSG 网关。</b> 每次问答 / 冲突判定 / Context Pack 都会生成脱敏调用记录。</div>`;
+  }
+}
+
+function renderMemories(){
+  const box = $("#memories");
+  box.innerHTML = "";
+  for (const m of state.memories) {
+    const d = document.createElement("div");
+    d.className = "memory";
+    d.innerHTML = `<p><span class="mid">[${esc(m.id)}]</span>${esc(m.content)}</p><div class="src">来源：${esc(m.source)}${m.updated_at ? " · 已更新" : ""}${m.conflict_with ? " · 与 " + esc(m.conflict_with.join(", ")) + " 冲突" : ""}</div>`;
+    box.appendChild(d);
+  }
+  $("#stat").innerHTML = `<div><strong>${state.stats.memories}</strong>记忆条目</div><div><strong>${state.stats.calls}</strong>调用日志</div><div><strong>${state.stats.live}</strong>真实调用</div>`;
+}
+
+function renderLogs(){
+  const body = $("#logBody");
+  body.innerHTML = "";
+  for (const l of state.logs) {
+    const tr = document.createElement("tr");
+    const tok = l.total_tokens != null ? l.total_tokens : "—";
+    tr.innerHTML = `<td class="mono">${esc(fmtTime(l.ts))}</td><td class="mono">${esc(l.mode)}</td><td>${esc(l.feature)}</td><td class="mono">${esc(l.model)}</td><td class="${l.status === "ok" ? "ok" : "err"}">${esc(l.status)}${l.error_type ? " · " + esc(l.error_type) : ""}</td><td class="mono">${esc(l.latency_ms)}</td><td class="mono">${esc(tok)}</td>`;
+    body.appendChild(tr);
+  }
+  $("#logFoot").textContent = state.logs.length ? "显示最近 " + state.logs.length + " 条；完整记录见 logs/model_calls.jsonl。" : "还没有调用记录。";
+}
+
+async function refresh(){
+  const r = await fetch("/api/state");
+  state = await r.json();
+  renderBadges(state.config, state.stats);
+  renderMemories();
+  renderLogs();
+}
+
+function setOut(el, meta, text, metaText){
+  el.classList.remove("empty");
+  el.textContent = text;
+  if (meta) meta.textContent = metaText || "";
+}
+
+async function qa(){
+  const q = $("#qaInput").value.trim();
+  if (!q) return;
+  const btn = $("#qaBtn"); btn.disabled = true;
+  $("#qaOut").classList.add("empty"); $("#qaOut").textContent = "调用中…"; $("#qaMeta").textContent = "";
+  try {
+    const r = await fetch("/api/qa", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({query:q})});
+    const d = await r.json();
+    if (d.error) { setOut($("#qaOut"), $("#qaMeta"), "出错：" + d.error + (d.code ? "（" + d.code + "）" : "")); }
+    else { setOut($("#qaOut"), $("#qaMeta"), d.answer, `检索到：${d.retrieved.join(", ")} · 引用：${d.citations.join(", ")} · 模式：${d.mock ? "mock" : "live"}`); }
+  } catch(e) { setOut($("#qaOut"), $("#qaMeta"), "请求失败：" + e.message); }
+  btn.disabled = false;
+  await refresh();
+}
+
+async function conflict(){
+  const content = $("#cInput").value.trim();
+  if (!content) return;
+  const btn = $("#cBtn"); btn.disabled = true;
+  $("#cOut").classList.add("empty"); $("#cOut").textContent = "判定中…"; $("#cMeta").textContent = "";
+  try {
+    const r = await fetch("/api/conflict", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({content, source: $("#cSource").value.trim()})});
+    const d = await r.json();
+    if (d.error) { setOut($("#cOut"), $("#cMeta"), "出错：" + d.error + (d.code ? "（" + d.code + "）" : "")); }
+    else {
+      const lines = [`判定：${d.relation}（${d.outcome}）`, `目标：${d.target_id || "无"}`, `理由：${d.reason || "—"}`];
+      setOut($("#cOut"), $("#cMeta"), lines.join("\n"), `模式：${d.mock ? "mock" : "live"} · 日志已写入`);
+    }
+  } catch(e) { setOut($("#cOut"), $("#cMeta"), "请求失败：" + e.message); }
+  btn.disabled = false;
+  await refresh();
+}
+
+async function pack(){
+  const btn = $("#pBtn"); btn.disabled = true;
+  $("#pOut").classList.add("empty"); $("#pOut").textContent = "生成中…"; $("#pMeta").textContent = "";
+  try {
+    const r = await fetch("/api/summarize", {method:"POST"});
+    const d = await r.json();
+    if (d.error) { setOut($("#pOut"), $("#pMeta"), "出错：" + d.error + (d.code ? "（" + d.code + "）" : "")); }
+    else setOut($("#pOut"), $("#pMeta"), d.pack, `模式：${d.mock ? "mock" : "live"} · 日志已写入`);
+  } catch(e) { setOut($("#pOut"), $("#pMeta"), "请求失败：" + e.message); }
+  btn.disabled = false;
+  await refresh();
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((x) => x.classList.remove("active"));
+    tab.classList.add("active");
+    $("#panel-" + tab.dataset.panel).classList.add("active");
+  });
+});
+document.querySelectorAll(".chip[data-q]").forEach((c) => c.addEventListener("click", () => { $("#qaInput").value = c.dataset.q; qa(); }));
+document.querySelectorAll(".chip[data-c]").forEach((c) => c.addEventListener("click", () => { $("#cInput").value = c.dataset.c; }));
+$("#qaBtn").addEventListener("click", qa);
+$("#cBtn").addEventListener("click", conflict);
+$("#pBtn").addEventListener("click", pack);
+$("#refreshBtn").addEventListener("click", refresh);
+$("#resetBtn").addEventListener("click", async () => { await fetch("/api/reset", {method:"POST"}); await refresh(); });
+$("#exportBtn").addEventListener("click", async () => {
+  const r = await fetch("/api/export");
+  const blob = new Blob([JSON.stringify(await r.json(), null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "awareness-opencsg-evidence.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+refresh();
+</script>
+</body>
+</html>

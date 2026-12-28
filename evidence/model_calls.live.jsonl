@@ -1,0 +1,1 @@
+{"id": "f10eff6e-f52a-40f4-90b0-ac50ceb921c3", "ts": "2026-12-28T17:49:03.896Z", "mode": "live", "feature": "smoke_test", "model": "deepseek-v4.1-flash-1017", "status": "ok", "http_status": 200, "latency_ms": 823, "prompt_chars": 48, "response_chars": 33, "prompt_tokens": 55, "completion_tokens": 68, "total_tokens": 123, "error_type": null}
