@@ -45,17 +45,17 @@ Awareness 是面向 AI Agent 的跨工具记忆数据库。目标用户是同时
 | Demo 源码 + 运行说明 | `demo/`、`README.md` | ✅ 本地 mock E2E 通过（3/3 tests） |
 | Demo 静态预览（GitHub Pages） | `docs/index.html` | ✅ 浏览器内 mock 演示（不冒充真实调用） |
 | 脱敏调用日志（样例，mock） | `evidence/model_calls.sample.jsonl` | ✅ 样例（`mode:"mock"`，不能当真实调用） |
-| 脱敏调用日志（真实 live，冒烟） | `evidence/model_calls.live.jsonl` | ✅ 1 条 `smoke_test`（HTTP 200，123 tokens） |
-| 真实 Demo 调用（QA/冲突/Pack） | `scripts/capture_evidence.mjs --live` | ⏳ 待实名领 Token 券后补录 |
-| 运行成本说明 | 第 7 页 + live 日志 token | ⏳ 按账单补充 |
+| 脱敏调用日志（真实 live） | `evidence/model_calls.live.jsonl` | ✅ 4 条 Demo + 1 条 `smoke_test`，全部 HTTP 200（共 2025 tokens） |
+| 真实 Demo 导出与测试记录 | `evidence/demo_export.live.json` | ✅ 问答引用、冲突 `update` 更新 M5、Context Pack、日志导出 |
+| 运行成本说明 | 第 7 页 + live 日志 token | ✅ 4 次 Demo 1902 tokens ≈ ￥0.00465；含冒烟共 2025 tokens ≈ ￥0.0050（闲时估算，以账单为准） |
 
 ## 提交前检查
 
 - [x] OpenCSG 注册 + 报名成功（账号 `everestan`；活动页状态「已报名」）
+- [x] 实名认证完成（账号显示「已实名」）
 - [x] 创建 API Key 并跑通 `smoke.mjs` 真实调用
-- [x] 保存作品提交草稿（标题 + 简介）
-- [ ] 实名认证（需手机扫码；解锁 Token 券）
-- [ ] 补齐真实 Demo 调用记录与测试记录
-- [ ] 公开代码仓库 / 演示链接 / 作品材料链接写入提交表单
+- [x] 跑通 4 条 Demo live 调用（QA ×2、冲突判定、Context Pack）
+- [x] 公开代码仓库 / 演示链接 / 作品材料链接写入提交表单
+- [x] 保存作品提交草稿（标题 + 简介 + 链接）
 - [ ] 确认提交材料不含真实密钥、个人数据、商业秘密
 - [ ] 1 月 10 日 18:00 前正式提交

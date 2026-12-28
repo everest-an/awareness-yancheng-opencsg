@@ -11,12 +11,15 @@
 - `smoke.mjs` 真实调用通过：模型 `deepseek-v4.1-flash-1017`，HTTP 200，55 prompt + 68 completion = 123 tokens，耗时 823 ms（账单显示 ￥0.0003597）
 - 记录：`evidence/model_calls.live.jsonl`
 
-## 当前卡点：实名认证 / Token 余额
+## 实名认证与 live 调用（已完成）
 
-- 完整 Demo live 调用（QA/冲突/Context Pack）返回 HTTP 402 `insufficient_balance`；账户优惠券为 0 张，余额 0。
-- 需要完成 **实名认证**（个人资料 → 实名认证 → 姓名 + 身份证号 → 下一步 → 用手机扫码）以解锁报名 Token 券 / 新用户奖励；或自行充值。
-- 实名认证需手机扫码，只能由账号本人完成。
-- 完成后运行：
+- 已通过支付宝扫码完成实名认证，OpenCSG 页面显示「已实名」。
+- `scripts/capture_evidence.mjs --live` 成功完成 4 次真实 Demo 调用（`memory_qa` ×2、`conflict_check`、`context_pack`），全部 HTTP 200：
+  - 总 tokens：1902（prompt 1127 + completion 775），总耗时约 7.2 s
+  - 冲突判定返回 `update`，目标 `M5`，已更新为 `deepseek-v4.1-flash-1017`
+  - 估算成本：￥0.00465（闲时输入 ¥1.1/M、输出 ¥4.4/M）；加 1 次冒烟（123 tokens）合计约 ￥0.0050，以平台账单为准
+- 证据：`evidence/model_calls.live.jsonl`、`evidence/demo_export.live.json`
+- 复跑命令：
   ```powershell
   cd E:\Awareness\hackathon\yancheng-opencsg
   $env:OPENCSG_BASE_URL = "https://opencsg.com/aigateway/v1"

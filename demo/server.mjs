@@ -157,7 +157,9 @@ async function handleConflict(body) {
       content:
         "你是 Awareness 的记忆冲突判定器。比较“新记忆”与“已有记忆”，只能返回一个 JSON 对象，字段：" +
         "relation（new/update/duplicate/contradiction/irrelevant）、target_id（已有记忆编号或 null）、" +
-        "reason（一句中文理由）、action（add/update/skip）。不要输出 JSON 以外的文字。",
+        "reason（一句中文理由）、action（add/update/skip）。" +
+        "注意：如果新记忆明确表示对已有记忆的替代或更新（例如“已改用/改为/不再是/最新是”），应选 update 并给出 target_id；" +
+        "contradiction 仅用于两条记忆都声称当前有效且互相矛盾、无法判断哪条更新的情况。不要输出 JSON 以外的文字。",
     },
     { role: "user", content: `已有记忆：\n${existing}\n\n新记忆：${content}` },
   ];

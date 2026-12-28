@@ -82,11 +82,14 @@ E:\Python311\python.exe -X utf8 make_ppt.py  # 重新生成 8 页 PPT
 
 - [x] 代码、Demo、mock 证据、8 页 PPT、报名简述
 - [x] OpenCSG 账号注册（`everestan`）并完成盐城黑客松报名（状态：已报名）
+- [x] 实名认证完成（支付宝扫码，账号显示「已实名」）
 - [x] 创建 API Key `Awareness-Hackathon-Yancheng`（`gk********80`，密钥只存本机临时文件）
 - [x] `smoke.mjs` 真实调用通过（`mode:"live"`，HTTP 200，123 tokens）
-- [x] 作品提交表单草稿已保存（标题 + 简介，状态：未提交）
-- [ ] 实名认证（需手机扫码；解锁 Token 券后余额可用）
-- [ ] 跑 `scripts/capture_evidence.mjs --live` 补齐 4 条 Demo live 调用、更新 `evidence/` 与 PPT 第 6 页
-- [ ] 创建公开代码仓库/演示链接，补齐提交表单并正式提交（截止 2027-01-10 18:00）
+- [x] `scripts/capture_evidence.mjs --live` 跑通 4 条 Demo live 调用（HTTP 200，1902 tokens，约 7.2 s；冲突判定返回 `update` 并更新 M5）
+- [x] 更新 `evidence/model_calls.live.jsonl`、`evidence/demo_export.live.json` 与 PPT 第 6/7 页
+- [x] 公开代码仓：https://github.com/everest-an/awareness-yancheng-opencsg
+- [x] GitHub Pages 静态预览：https://everest-an.github.io/awareness-yancheng-opencsg/
+- [x] 作品提交表单草稿已填：标题、简介、演示链接、代码仓库、作品材料链接
+- [ ] 正式提交作品（截止 2027-01-10 18:00）
 
-> 注：冒烟调用之后 Demo live 调用返回 HTTP 402 `insufficient_balance`，需要实名认证领取 Token 券或充值后才能继续；代码已将失败原因正确记录为 `HTTP_402`。
+> 成本实测：4 次 Demo live 调用 prompt 1127 + completion 775 = 1902 tokens，按闲时单价估算约 ￥0.00465；含 1 次冒烟（123 tokens）合计约 ￥0.0050，实际以平台账单为准。

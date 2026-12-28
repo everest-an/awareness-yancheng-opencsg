@@ -12,4 +12,4 @@ node scripts\capture_evidence.mjs --live
 node demo\server.mjs
 ```
 
-当前 `model_calls.live.jsonl` 包含 1 条已成功的真实冒烟调用（`smoke_test`，`deepseek-v4.1-flash-1017`，HTTP 200，123 tokens，823 ms）。完整 Demo 四项 live 调用因账户余额不足（HTTP 402）暂未完成；实名认证领取 Token 券后重跑 `capture_evidence.mjs --live` 即可覆盖为完整记录，并更新 PPT 第 6 页状态。
+当前 `model_calls.live.jsonl` 包含 **4 条 Demo live 调用**（`memory_qa` ×2、`conflict_check`、`context_pack`，`deepseek-v4.1-flash-1017`，全部 HTTP 200，共 1902 tokens，约 7.2 s；冲突判定返回 `update` 并更新 M5）。另有 1 条已成功的真实冒烟调用（`smoke_test`，123 tokens，823 ms）记录在 `logs/model_calls.jsonl`。`demo_export.live.json` 保存了两次问答、冲突判定、Context Pack 与导出内容。估算成本约 ￥0.00465（4 次 Demo，按闲时单价），以平台账单为准。

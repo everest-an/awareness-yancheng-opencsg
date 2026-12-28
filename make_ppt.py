@@ -278,7 +278,7 @@ bullets(s, 0.86, 3.25, 7.0, 3.1, [
     [("T2 默认模型：", {"bold": True}), ("问「演示环境默认用什么模型？」→ 命中 [M5]；随后写入「已改用 deepseek-v4.1-flash-1017」，冲突判定返回 ", {}), ("update", {"font": MONO, "bold": True}), (" 并更新 [M5]；", {})],
     [("T3 Context Pack：", {"bold": True}), ("一键生成 Facts / Evidence / Open Questions，引用 [M1][M3][M4]；", {})],
     [("T4 日志导出：", {"bold": True}), ("导出 JSON，核对只包含脱敏字段（无 prompt / key / 个人数据）。", {})],
-    [("当前状态：", {"bold": True, "color": ACCENT}), ("上述流程本地 mock 自测通过（3/3 自动化测试）；真实 OpenCSG 冒烟调用已通过（HTTP 200 · 123 tokens）；Demo 四项 live 调用待 Token 券到账后补录。", {"color": MUTED})],
+    [("当前状态：", {"bold": True, "color": ACCENT}), ("自动化测试 3/3 通过；真实 OpenCSG 调用 4/4 通过（HTTP 200 · 1902 tokens · 约 7.2 s），另有 1 条冒烟调用（123 tokens）。", {"color": MUTED})],
 ], size=12, gap=7)
 rect(s, 8.45, 2.65, 4.25, 3.95, fill=PANEL)
 text(s, 8.68, 2.83, 3.8, 0.35, [[("自动化测试（node --test）", {"size": 14, "bold": True, "color": ACCENT})]])
@@ -293,20 +293,20 @@ for name, status in rows:
     text(s, 8.82, y + 0.12, 2.8, 0.3, [[(name, {"size": 10.5})]])
     text(s, 11.75, y + 0.12, 0.55, 0.3, [[(status, {"size": 10, "bold": True, "color": GREEN, "font": MONO})]])
     y += 0.63
-text(s, 8.68, 5.35, 3.8, 1.05, [[("真实调用记录（live）待接入后生成：\n复赛要求：平台调用成功记录 + 至少 2 条测试记录 + 成本说明。", {"size": 10.5, "color": MUTED})]])
+text(s, 8.68, 5.35, 3.8, 1.05, [[("真实 live 记录：evidence/model_calls.live.jsonl\n4 条 Demo + 1 条 smoke；全部 HTTP 200\n4 次 Demo 估算成本 ￥0.0047（以账单为准）", {"size": 10.5, "color": MUTED})]])
 
 # 7. Cost & compliance
 s = base("运行成本与合规", "06 / COST & COMPLIANCE", 7)
 rect(s, 0.62, 1.72, 5.9, 4.95, fill=PANEL)
 text(s, 0.88, 1.92, 5.3, 0.35, [[("成本记录（复赛需附）", {"size": 15, "bold": True, "color": ACCENT})]])
-bullets(s, 0.88, 2.38, 5.35, 2.5, [
-    [("计费口径：", {"bold": True}), ("按 OpenCSG 网关返回的 usage（prompt / completion / total tokens）与平台账单计", {})],
+bullets(s, 0.88, 2.38, 5.35, 2.2, [
+    [("计费口径：", {"bold": True}), ("按 OpenCSG 网关返回的 usage 与平台账单计", {})],
     [("单次调用：", {"bold": True}), ("只发送检索到的 Top 3 记忆 + 问题，控制上下文长度", {})],
-    [("日志：", {"bold": True}), ("每次调用记录 model、feature、latency_ms、status、tokens，可导出 CSV/JSON", {})],
-    [("预算：", {"bold": True}), ("报名与复赛 Token 券按官方发放规则使用；额度以平台页面为准", {})],
+    [("日志：", {"bold": True}), ("记录 model、feature、latency_ms、status、tokens，可导出 JSON", {})],
+    [("预算：", {"bold": True}), ("Token 券额度与有效期以平台页面为准", {})],
 ], size=12.3, gap=7)
-rect(s, 7.04, 2.38, 5.15, 0.95, fill=BG, line=LINE)
-text(s, 7.2, 2.5, 4.85, 0.75, [[("成本说明模板：\n总调用 N 次 · 总 token T · 平台账单 ¥X → 单次 ¥X/N（以实际账单为准）", {"size": 11, "color": MUTED})]])
+rect(s, 0.88, 4.95, 5.35, 1.45, fill=BG, line=LINE)
+text(s, 1.04, 5.08, 5.03, 1.25, [[("实测（4 次 Demo live）\nprompt 1127 + completion 775 = 1902 tokens；按闲时输入 ¥1.1/M、输出 ¥4.4/M 估算 ￥0.00465；加 1 次冒烟（123 tokens）合计约 ￥0.0050。以平台账单为准。", {"size": 10.5, "color": MUTED})]])
 rect(s, 6.78, 1.72, 5.92, 4.95, fill=PANEL)
 text(s, 7.04, 1.92, 5.3, 0.35, [[("合规与安全", {"size": 15, "bold": True, "color": ACCENT})]])
 bullets(s, 7.04, 2.38, 5.35, 4.0, [
